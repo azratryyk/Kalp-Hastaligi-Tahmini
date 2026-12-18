@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.agents/
+heart_clinic.db
+*.db-journal
+.DS_Store
+Thumbs.db
