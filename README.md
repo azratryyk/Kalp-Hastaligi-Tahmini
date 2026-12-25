@@ -1,13 +1,25 @@
-# Kalp Hastalığı Tahmini — Makine Öğrenmesi Modeli
+# Kalp Hastalığı Tahmini — KardiyoDesk
 
 **Ders:** Proje Yazma Becerileri — Kayseri Üniversitesi, Yazılım Mühendisliği  
 **Hazırlayan:** Ayşe Azra Tiryaki  
-**Veri Seti:** UCI Heart Disease (Cleveland Alt Kümesi — 303 gözlem, 13 klinik özellik)
+**Veri Seti:** UCI Heart Disease (Cleveland Alt Kümesi — 303 gözlem, 13 klinik özellik)  
+**Seçilen Model:** Random Forest (`n_estimators=200`, `random_state=42`)
 
 > **Akademik ve Tıbbi Uyarı:** Bu proje eğitim ve araştırma amaçlıdır. Üretilen sınıflandırma çıktıları tıbbi tanı koymaz, tedavi önermez ve hekim görüşünün yerini almaz.
 
-## Proje Aşaması (Hafta 1)
-Bu aşamada UCI Cleveland veri seti üzerinde ön işleme, beş makine öğrenmesi sınıflandırıcısının karşılaştırmalı eğitimi, 5-katlı katmanlı çapraz doğrulama (Stratified 5-Fold CV) ve seçilen **Random Forest** modelinin dışa aktarımı (`models/*.joblib`) tamamlanmıştır.
+## Geliştirme Aşamaları
+
+### Hafta 1 — Veri Analizi ve Model Eğitimi
+- UCI Cleveland veri seti ön işleme, 5 sınıflandırıcının karşılaştırmalı eğitimi, 5-katlı katmanlı çapraz doğrulama ve `.joblib` dışa aktarımı (`main.py`, `data/`, `models/`, `results/`).
+
+### Hafta 2 — FastAPI Sunucusu ve Random Forest Tahmin API'si
+- `predictor.py`: Eğitilmiş `Random Forest` Pipeline'ının başlangıçta bir kez yüklenmesi, 13 klinik alan için Pydantic doğrulaması (`ClinicalInput`), eksik `ca`/`thal` değerlerinin `SimpleImputer` için `NaN` olarak aktarılması ve özellik önemlerinin okunması.
+- `app.py`: FastAPI servisi ve uç noktalar:
+  - `GET /` — Servis özeti
+  - `GET /health` — Model yükleme sağlık kontrolü
+  - `GET /api/model-info` — Seçilen model metrikleri ve 13 özelliğin önem sırası
+  - `POST /api/predict` — Canlı Random Forest tahmin uç noktası
+  - `GET /docs` — Etkileşimli Swagger API dokümantasyonu
 
 ### Test ve 5-Fold CV Özeti
 | Model | Test Accuracy | Test Precision | Test Recall | Test F1 | 5-Fold CV Accuracy |
@@ -21,8 +33,14 @@ Bu aşamada UCI Cleveland veri seti üzerinde ön işleme, beş makine öğrenme
 ## Kurulum ve Çalıştırma
 
 ```powershell
-pip install scikit-learn pandas joblib matplotlib
+# 1. Bağımlılıkları kurun
+pip install -r requirements.txt
+
+# 2. (Gerekirse) Modelleri yeniden eğitip kaydedin
 python main.py
+
+# 3. FastAPI sunucusunu başlatın
+python -m uvicorn app:app --reload
 ```
 
-Çalıştırma sonrasında değerlendirme tabloları ve karmaşıklık matrisleri `results/` klasörüne, eğitilmiş `Pipeline` modelleri `models/` klasörüne kaydedilir.
+Sunucu çalıştıktan sonra etkileşimli test ekranı için tarayıcıda `http://127.0.0.1:8000/docs` adresini açabilirsiniz.

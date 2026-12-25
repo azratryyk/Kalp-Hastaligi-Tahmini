@@ -3,6 +3,7 @@ __pycache__/
 .venv/
 venv/
 .agents/
+.local_draft/
 heart_clinic.db
 *.db-journal
 .DS_Store
